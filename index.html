@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Figurinhas Copa 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#007B5F;min-height:100vh}
+header{background:#007B5F;padding:12px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,0.3)}
+.titulo{color:#FFD700;font-size:20px;font-weight:900;letter-spacing:1px}
+.subtitulo{color:#fff;font-size:11px;margin-bottom:8px}
+.stats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.stat{background:rgba(255,255,255,0.2);border-radius:20px;padding:4px 10px;font-size:12px;color:#fff;font-weight:700}
+.stat b{color:#FFD700}
+.legenda{display:flex;gap:10px;margin-bottom:8px}
+.leg{font-size:11px;color:rgba(255,255,255,0.85);display:flex;align-items:center;gap:4px}
+.busca{display:flex;gap:6px;margin-bottom:8px}
+.busca input{flex:1;border:none;border-radius:20px;padding:8px 14px;font-size:14px;outline:none}
+.busca button{background:rgba(255,255,255,0.2);border:none;border-radius:20px;padding:8px 12px;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.filtros{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.filtros::-webkit-scrollbar{display:none}
+.fbtn{border:2px solid rgba(255,255,255,0.4);background:transparent;border-radius:20px;padding:5px 14px;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+.fbtn.on{background:#FFD700;border-color:#FFD700;color:#007B5F}
+.conteudo{background:#FFF8E7;min-height:calc(100vh - 200px);padding:10px;border-radius:16px 16px 0 0}
+.card{background:#fff;border-radius:14px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.1);overflow:hidden}
+.card-header{display:flex;align-items:center;padding:11px 13px;cursor:pointer;gap:8px;-webkit-tap-highlight-color:transparent}
+.flag{font-size:22px;width:32px;text-align:center}
+.pnome{flex:1;font-weight:900;font-size:14px}
+.pcod{font-size:10px;color:#999;font-weight:600}
+.prog{display:flex;align-items:center;gap:6px}
+.barra{width:55px;height:5px;background:#eee;border-radius:3px;overflow:hidden}
+.bfill{height:100%;background:#007B5F;border-radius:3px;transition:width .3s}
+.bfill.ok{background:#FFD700}
+.pcnt{font-size:11px;font-weight:900;color:#007B5F;min-width:36px;text-align:right}
+.chev{font-size:11px;color:#ccc;margin-left:2px;transition:transform .2s;display:inline-block}
+.card.open .chev{transform:rotate(180deg)}
+.actions{display:none;gap:6px;padding:0 12px 8px;flex-wrap:wrap}
+.card.open .actions{display:flex}
+.abtn{border:none;border-radius:8px;padding:5px 11px;font-size:11px;font-weight:700;cursor:pointer}
+.atodos{background:#007B5F;color:#fff}
+.anenhum{background:#f0f0f0;color:#666}
+.arep{background:#FF8C00;color:#fff}
+.grid{display:none;flex-wrap:wrap;gap:5px;padding:0 12px 12px}
+.card.open .grid{display:flex}
+
+/* FIGURINHA — 3 estados: vazio / tenho / repetida */
+.fig{
+  border:2px solid #ddd;background:#f9f9f9;border-radius:8px;
+  padding:5px 6px;font-size:10px;font-weight:700;cursor:pointer;
+  color:#aaa;min-width:50px;text-align:center;
+  -webkit-tap-highlight-color:transparent;
+  position:relative;transition:all .15s;
+  user-select:none;
+}
+.fig:active{transform:scale(0.88)}
+/* tenho */
+.fig.tenho{background:#007B5F;border-color:#007B5F;color:#fff}
+.fig.tenho::after{content:'✓';position:absolute;top:-5px;right:-4px;background:#FFD700;color:#007B5F;font-size:8px;font-weight:900;width:13px;height:13px;border-radius:50%;line-height:13px;text-align:center}
+/* repetida */
+.fig.rep{background:#FF8C00;border-color:#FF8C00;color:#fff}
+.fig.rep::after{content:'🔄';position:absolute;top:-6px;right:-5px;font-size:10px;width:14px;height:14px;line-height:14px;text-align:center}
+
+.badge{background:#FFD700;color:#007B5F;font-size:8px;font-weight:900;padding:2px 5px;border-radius:8px;margin-left:4px}
+.badge-rep{background:#FF8C00;color:#fff;font-size:8px;font-weight:900;padding:2px 5px;border-radius:8px;margin-left:4px}
+
+.esp{background:linear-gradient(135deg,#007B5F,#004d3a);border-radius:14px;margin-bottom:8px;padding:12px;box-shadow:0 2px 6px rgba(0,0,0,0.1)}
+.esp-titulo{color:#FFD700;font-size:17px;font-weight:900;margin-bottom:8px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.esp-grid{display:flex;flex-wrap:wrap;gap:5px}
+.esp-grid .fig{background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.3);color:rgba(255,255,255,0.5)}
+.esp-grid .fig.tenho{background:#007B5F;border-color:#5acea7;color:#fff}
+.esp-grid .fig.rep{background:#FF8C00;border-color:#FF8C00;color:#fff}
+
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%) translateY(80px);background:#222;color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;font-weight:700;z-index:999;transition:transform .3s;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.btn-exp{display:block;width:calc(100% - 20px);margin:0 10px 20px;background:#007B5F;color:#FFD700;border:none;border-radius:14px;padding:13px;font-size:17px;font-weight:900;cursor:pointer;letter-spacing:1px}
+</style>
+</head>
+<body>
+<header>
+  <div class="titulo">⚽ COPA 2026</div>
+  <div class="subtitulo">Controle de Figurinhas – Ludopédio</div>
+  <div class="stats">
+    <div class="stat">Tenho: <b id="s1">0</b>/<span id="s2">0</span></div>
+    <div class="stat">Faltam: <b id="s3">0</b></div>
+    <div class="stat">🔄 Repetidas: <b id="s4">0</b></div>
+    <div class="stat">✨ <b id="s5">0%</b></div>
+  </div>
+  <div class="legenda">
+    <div class="leg"><span style="background:#007B5F;color:#fff;border-radius:4px;padding:1px 6px;font-size:10px;font-weight:700">✓</span> Tenho</div>
+    <div class="leg"><span style="background:#FF8C00;color:#fff;border-radius:4px;padding:1px 6px;font-size:10px;font-weight:700">🔄</span> Repetida</div>
+    <div class="leg"><span style="background:#eee;color:#aaa;border-radius:4px;padding:1px 6px;font-size:10px;font-weight:700">—</span> Falta</div>
+  </div>
+  <div class="busca">
+    <input type="text" id="busca" placeholder="🔍 Buscar país..." oninput="renderTudo()">
+    <button onclick="document.getElementById('busca').value='';renderTudo()">Limpar</button>
+  </div>
+  <div class="filtros">
+    <button class="fbtn on" onclick="setF('todos',this)">Todos</button>
+    <button class="fbtn" onclick="setF('faltando',this)">Faltando</button>
+    <button class="fbtn" onclick="setF('completos',this)">Completos</button>
+    <button class="fbtn" onclick="setF('comrep',this)">Com repetidas</button>
+  </div>
+</header>
+
+<div class="conteudo" id="cont"></div>
+<button class="btn-exp" onclick="exportar()">📋 EXPORTAR LISTA</button>
+<div class="toast" id="toast"></div>
+
+<script>
+var PAISES=[
+  {n:'FIFA World Cup History',c:'FWC',f:'🏆',e:1,q:19},
+  {n:'México',c:'MEX',f:'🇲🇽',q:20},{n:'África do Sul',c:'RSA',f:'🇿🇦',q:20},
+  {n:'Coreia do Sul',c:'KOR',f:'🇰🇷',q:20},{n:'Rep. Tcheca',c:'CZE',f:'🇨🇿',q:20},
+  {n:'Canadá',c:'CAN',f:'🇨🇦',q:20},{n:'Bósnia',c:'BIH',f:'🇧🇦',q:20},
+  {n:'Catar',c:'QAT',f:'🇶🇦',q:20},{n:'Suíça',c:'SUI',f:'🇨🇭',q:20},
+  {n:'Brasil',c:'BRA',f:'🇧🇷',q:20},{n:'Marrocos',c:'MAR',f:'🇲🇦',q:20},
+  {n:'Haiti',c:'HAI',f:'🇭🇹',q:20},{n:'Escócia',c:'SCO',f:'🏴',q:20},
+  {n:'Estados Unidos',c:'USA',f:'🇺🇸',q:20},{n:'Paraguai',c:'PAR',f:'🇵🇾',q:20},
+  {n:'Austrália',c:'AUS',f:'🇦🇺',q:20},{n:'Turquia',c:'TUR',f:'🇹🇷',q:20},
+  {n:'Alemanha',c:'GER',f:'🇩🇪',q:20},{n:'Curaçao',c:'CUW',f:'🇨🇼',q:20},
+  {n:'Costa do Marfim',c:'CIV',f:'🇨🇮',q:20},{n:'Equador',c:'ECU',f:'🇪🇨',q:20},
+  {n:'Holanda',c:'NED',f:'🇳🇱',q:20},{n:'Japão',c:'JPN',f:'🇯🇵',q:20},
+  {n:'Suécia',c:'SWE',f:'🇸🇪',q:20},{n:'Tunísia',c:'TUN',f:'🇹🇳',q:20},
+  {n:'Bélgica',c:'BEL',f:'🇧🇪',q:20},{n:'Egito',c:'EGY',f:'🇪🇬',q:20},
+  {n:'Irã',c:'IRN',f:'🇮🇷',q:20},{n:'Nova Zelândia',c:'NZL',f:'🇳🇿',q:20},
+  {n:'Espanha',c:'ESP',f:'🇪🇸',q:20},{n:'Cabo Verde',c:'CPV',f:'🇨🇻',q:20},
+  {n:'Arábia Saudita',c:'KSA',f:'🇸🇦',q:20},{n:'Uruguai',c:'URU',f:'🇺🇾',q:20},
+  {n:'França',c:'FRA',f:'🇫🇷',q:20},{n:'Senegal',c:'SEN',f:'🇸🇳',q:20},
+  {n:'Iraque',c:'IRQ',f:'🇮🇶',q:20},{n:'Noruega',c:'NOR',f:'🇳🇴',q:20},
+  {n:'Argentina',c:'ARG',f:'🇦🇷',q:20},{n:'Argélia',c:'ALG',f:'🇩🇿',q:20},
+  {n:'Áustria',c:'AUT',f:'🇦🇹',q:20},{n:'Jordânia',c:'JOR',f:'🇯🇴',q:20},
+  {n:'Portugal',c:'POR',f:'🇵🇹',q:20},{n:'Congo',c:'COD',f:'🇨🇩',q:20},
+  {n:'Uzbequistão',c:'UZB',f:'🇺🇿',q:20},{n:'Colômbia',c:'COL',f:'🇨🇴',q:20},
+  {n:'Inglaterra',c:'ENG',f:'🏴',q:20},{n:'Croácia',c:'CRO',f:'🇭🇷',q:20},
+  {n:'Gana',c:'GHA',f:'🇬🇭',q:20},{n:'Panamá',c:'PAN',f:'🇵🇦',q:20},
+  {n:'Coca-Cola',c:'CC',f:'🥤',e:1,q:14}
+];
+
+// estado: 0=falta, 1=tenho, 2=repetida
+var col={},filtro='todos';
+
+function load(){try{var s=localStorage.getItem('fig26v2');col=s?JSON.parse(s):{}}catch(e){col={}}}
+function save(){localStorage.setItem('fig26v2',JSON.stringify(col))}
+function estado(c,n){return col[c+n]||0}
+
+// Ciclo: falta(0) → tenho(1) → repetida(2) → falta(0)
+function toggle(c,n){
+  var k=c+n,v=(col[k]||0);
+  v=(v+1)%3;
+  if(v===0)delete col[k];else col[k]=v;
+  save();
+  var b=document.getElementById('b'+c+n);
+  if(b)b.className='fig'+(v===1?' tenho':v===2?' rep':'');
+  updHeader(c);updStats();
+}
+
+function cntTenho(p){var x=0;for(var i=1;i<=p.q;i++)if(estado(p.c,i)>=1)x++;return x;}
+function cntRep(p){var x=0;for(var i=1;i<=p.q;i++)if(estado(p.c,i)===2)x++;return x;}
+
+function updHeader(c){
+  var p=PAISES.find(function(x){return x.c===c});if(!p)return;
+  var v=cntTenho(p),ok=v===p.q,r=cntRep(p);
+  var el=document.getElementById('cnt'+c);
+  if(el)el.textContent=v+'/'+p.q+(r?' 🔄'+r:'');
+  var bf=document.getElementById('bf'+c);
+  if(bf){bf.style.width=Math.round(v/p.q*100)+'%';bf.className='bfill'+(ok?' ok':'');}
+}
+
+function updStats(){
+  var th=0,tt=0,rep=0;
+  PAISES.forEach(function(p){
+    for(var i=1;i<=p.q;i++){var e=estado(p.c,i);if(e>=1)th++;if(e===2)rep++;}
+    tt+=p.q;
+  });
+  document.getElementById('s1').textContent=th;
+  document.getElementById('s2').textContent=tt;
+  document.getElementById('s3').textContent=tt-th;
+  document.getElementById('s4').textContent=rep;
+  document.getElementById('s5').textContent=Math.round(th/tt*100)+'%';
+}
+
+function setF(f,btn){
+  filtro=f;
+  document.querySelectorAll('.fbtn').forEach(function(b){b.classList.remove('on')});
+  btn.classList.add('on');renderTudo();
+}
+
+function passa(p){
+  var q=document.getElementById('busca').value.toLowerCase();
+  if(q&&!p.n.toLowerCase().includes(q)&&!p.c.toLowerCase().includes(q))return false;
+  var v=cntTenho(p),r=cntRep(p);
+  if(filtro==='completos')return v===p.q;
+  if(filtro==='faltando')return v<p.q;
+  if(filtro==='comrep')return r>0;
+  return true;
+}
+
+function renderTudo(){
+  var cont=document.getElementById('cont');
+  cont.innerHTML='';
+  var vis=PAISES.filter(passa);
+  if(!vis.length){cont.innerHTML='<div style="text-align:center;padding:40px;color:#999;font-weight:700">Nenhum resultado 🔍</div>';updStats();return;}
+  vis.forEach(function(p){cont.appendChild(p.e?mkEsp(p):mkCard(p));});
+  updStats();
+}
+
+function figBtn(c,i){
+  var e=estado(c,i);
+  return '<button class="fig'+(e===1?' tenho':e===2?' rep':'')+'" id="b'+c+i+'" onclick="toggle(\''+c+'\','+i+')">'+c+i+'</button>';
+}
+
+function mkCard(p){
+  var v=cntTenho(p),r=cntRep(p),ok=v===p.q,pct=Math.round(v/p.q*100);
+  var d=document.createElement('div');d.className='card';d.id='card'+p.c;
+  var figs='';for(var i=1;i<=p.q;i++)figs+=figBtn(p.c,i);
+  d.innerHTML='<div class="card-header" onclick="openCard(\''+p.c+'\')">'
+    +'<span class="flag">'+p.f+'</span>'
+    +'<div><div class="pnome">'+p.n+(ok?'<span class="badge">COMPLETO</span>':'')+(r?'<span class="badge-rep">🔄'+r+'</span>':'')+'</div><div class="pcod">'+p.c+'</div></div>'
+    +'<div class="prog"><div><div class="barra"><div class="bfill'+(ok?' ok':'')+'" id="bf'+p.c+'" style="width:'+pct+'%"></div></div>'
+    +'<div class="pcnt" id="cnt'+p.c+'">'+v+'/'+p.q+(r?' 🔄'+r:'')+'</div></div><span class="chev">▼</span></div>'
+    +'</div>'
+    +'<div class="actions">'
+    +'<button class="abtn atodos" onclick="marcarTodos(\''+p.c+'\','+p.q+')">✓ Todos</button>'
+    +'<button class="abtn anenhum" onclick="marcarNenhum(\''+p.c+'\','+p.q+')">✗ Zerar</button>'
+    +'<button class="abtn arep" onclick="marcarRep(\''+p.c+'\','+p.q+')">🔄 Todas repetidas</button>'
+    +'</div>'
+    +'<div class="grid">'+figs+'</div>';
+  return d;
+}
+
+function mkEsp(p){
+  var v=cntTenho(p),r=cntRep(p),pct=Math.round(v/p.q*100);
+  var d=document.createElement('div');d.className='esp';d.id='card'+p.c;
+  var figs='';for(var i=1;i<=p.q;i++)figs+=figBtn(p.c,i);
+  d.innerHTML='<div class="esp-titulo" onclick="openEsp(\''+p.c+'\')">'+p.f+' '+p.n
+    +'<span style="font-size:12px;color:rgba(255,255,255,.7);margin-left:auto" id="cnt'+p.c+'">'+v+'/'+p.q+(r?' 🔄'+r:'')+'</span>'
+    +'<span style="font-size:11px;color:rgba(255,255,255,.4)" id="ce'+p.c+'">▼</span></div>'
+    +'<div id="eg'+p.c+'" style="display:none">'
+    +'<div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">'
+    +'<button class="abtn atodos" onclick="marcarTodos(\''+p.c+'\','+p.q+')">✓ Todos</button>'
+    +'<button class="abtn anenhum" onclick="marcarNenhum(\''+p.c+'\','+p.q+')">✗ Zerar</button>'
+    +'<button class="abtn arep" onclick="marcarRep(\''+p.c+'\','+p.q+')">🔄 Todas repetidas</button>'
+    +'</div>'
+    +'<div class="esp-grid">'+figs+'</div></div>';
+  return d;
+}
+
+function openCard(c){var el=document.getElementById('card'+c);if(el)el.classList.toggle('open');}
+function openEsp(c){
+  var g=document.getElementById('eg'+c),ch=document.getElementById('ce'+c);
+  if(!g)return;var v=g.style.display==='none';g.style.display=v?'block':'none';
+  if(ch)ch.style.transform=v?'rotate(180deg)':'';
+}
+
+function marcarTodos(c,q){for(var i=1;i<=q;i++)col[c+i]=1;save();renderTudo();toast('✅ Todas de '+c+' marcadas como TENHO!');}
+function marcarNenhum(c,q){for(var i=1;i<=q;i++)delete col[c+i];save();renderTudo();toast('🗑️ '+c+' zeradas');}
+function marcarRep(c,q){
+  for(var i=1;i<=q;i++){if((col[c+i]||0)>=1)col[c+i]=2;}
+  save();renderTudo();toast('🔄 Figurinhas com '+c+' marcadas como repetidas!');
+}
+
+function exportar(){
+  var txt='⚽ FIGURINHAS COPA 2026 – MINHA LISTA\n================================\n\n';
+  var th=0,tt=0,rept=0;
+  PAISES.forEach(function(p){
+    var v=cntTenho(p),r=cntRep(p);th+=v;tt+=p.q;rept+=r;
+    txt+=p.f+' '+p.n+': '+v+'/'+p.q+(v===p.q?' ✅':'')+(r?' | 🔄 Repetidas: '+r:'')+'\n';
+    var fl=[],re=[];
+    for(var i=1;i<=p.q;i++){
+      var e=estado(p.c,i);
+      if(e===0)fl.push(p.c+i);
+      if(e===2)re.push(p.c+i);
+    }
+    if(fl.length)txt+='   Faltam: '+fl.join(', ')+'\n';
+    if(re.length)txt+='   🔄 Repetidas: '+re.join(', ')+'\n';
+  });
+  txt+='\nTOTAL: '+th+'/'+tt+' ('+Math.round(th/tt*100)+'%) | 🔄 '+rept+' repetidas para trocar';
+  if(navigator.share){navigator.share({title:'Figurinhas Copa 2026',text:txt});}
+  else{try{navigator.clipboard.writeText(txt).then(function(){toast('📋 Copiado! Cole no WhatsApp');})}catch(e){alert(txt);}}
+}
+
+function toast(msg){
+  var el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');
+  setTimeout(function(){el.classList.remove('show')},2500);
+}
+
+load();renderTudo();
+</script>
+</body>
+</html>
